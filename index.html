@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101713">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bulk Tracker">
+<link rel="manifest" href="manifest.json">
+<title>Bulk Tracker</title>
+<style>
+:root{--bg:#0d120f;--panel:#151d18;--panel2:#1c2821;--line:#29372e;--text:#f2f7f3;--muted:#9aaba0;--green:#a5ef78;--green2:#6fc94a;--orange:#ffc56b;--blue:#80c8ff;--pink:#f49ac0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{padding:calc(16px + env(safe-area-inset-top)) 18px 14px;background:linear-gradient(140deg,#18251c,#101713 65%);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:850;letter-spacing:.3px}.brand span{color:var(--green)}.date{color:var(--muted);font-size:12px;margin-top:5px}
+button,input,select{font:inherit}button{border:0;cursor:pointer}.iconbtn{background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:12px;border:1px solid var(--line)}
+main{max-width:760px;margin:auto;padding:16px}.tab{display:none}.tab.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.big{font-size:30px;font-weight:850;letter-spacing:-1px}.sectiontitle{font-weight:800;font-size:17px;margin:3px 0 12px}
+.progress{height:8px;background:#29372e;border-radius:99px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;border-radius:99px;background:var(--green);width:0}
+.macrogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}.macro{background:var(--panel2);padding:11px;border-radius:13px}.macro b{display:block;font-size:19px;margin-top:5px}.macro.pro b{color:var(--blue)}.macro.carb b{color:var(--orange)}.macro.fat b{color:var(--pink)}
+.meal{padding:13px 0;border-top:1px solid var(--line)}.meal:first-of-type{border-top:0}.foodline{display:flex;justify-content:space-between;gap:10px;margin:8px 0;font-size:13px}.foodline small{color:var(--muted)}
+.primary{background:var(--green);color:#12200f;padding:12px 15px;border-radius:12px;font-weight:800}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:11px 13px;border-radius:12px}.danger{color:#ff9b9b;background:#3a2020;border:1px solid #613333;padding:7px 10px;border-radius:9px}
+input,select{width:100%;background:#0f1712;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:11px;outline:none}label{font-size:12px;color:var(--muted);display:block;margin:10px 0 6px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.searchresults{max-height:245px;overflow:auto;margin-top:8px}.result{padding:11px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}.result:last-child{border:0}.result button{background:var(--panel2);color:var(--green);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+nav{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#111914ed;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around}
+nav button{background:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:3px 8px}nav button strong{font-size:19px;font-weight:500}nav button.active{color:var(--green)}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);border-radius:13px;padding:13px}.stat b{font-size:22px;display:block;margin-top:5px}
+.listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(92vw,480px);padding:18px}dialog::backdrop{background:#000a}.actions{display:flex;gap:8px;margin-top:14px}.actions>*{flex:1}
+canvas{width:100%;height:180px;background:var(--panel2);border-radius:12px}
+@media(min-width:600px){main{padding:22px}.big{font-size:36px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">BULK <span>TRACKER</span></div><div class="date" id="todayLabel"></div></div><button class="iconbtn" onclick="showSettings()">⚙️</button></div></header>
+<main>
+<section class="tab active" id="tab-home">
+ <div class="card">
+  <div class="row"><div><div class="small">DNEVNI UNOS</div><div class="big" id="calNow">0 <span class="muted" style="font-size:15px">kcal</span></div></div><div style="text-align:right"><div class="small">CILJ</div><b id="calGoal">3.000 kcal</b></div></div>
+  <div class="progress"><i id="calBar"></i></div><div class="small" id="calRemain" style="margin-top:7px">Preostalo 3.000 kcal</div>
+  <div class="macrogrid">
+   <div class="macro pro"><span class="small">Proteini</span><b id="pNow">0 / 175 g</b><div class="progress"><i id="pBar"></i></div></div>
+   <div class="macro carb"><span class="small">UH</span><b id="cNow">0 / 370 g</b><div class="progress"><i id="cBar"></i></div></div>
+   <div class="macro fat"><span class="small">Masti</span><b id="fNow">0 / 90 g</b><div class="progress"><i id="fBar"></i></div></div>
+  </div>
+ </div>
+ <div class="row" style="margin:20px 2px 10px"><div class="sectiontitle" style="margin:0">Današnji obroci</div><button class="primary" onclick="openAdd()">+ Dodaj hranu</button></div>
+ <div class="card" id="meals"></div>
+ <div class="card"><div class="row"><div><div class="small">CILJ MASE</div><b>72,5 kg → 85 kg</b></div><div style="text-align:right"><div class="small">NAPREDAK</div><b id="weightProgress">0%</b></div></div><div class="progress"><i id="weightBar"></i></div><div class="small" id="weightHint" style="margin-top:8px">Još 12,5 kg do cilja</div></div>
+</section>
+<section class="tab" id="tab-food">
+ <div class="sectiontitle">Dodaj namirnicu</div>
+ <div class="card">
+  <label>Pretraži bazu namirnica</label><input id="foodSearch" placeholder="Npr. ovsene, jaja, pirinač..." oninput="renderSearch()">
+  <div class="searchresults" id="searchResults"></div>
+  <div class="small" style="margin-top:9px">Vrednosti su okvirne, na 100 g. Proveri deklaraciju proizvoda kada je dostupna.</div>
+ </div>
+ <div class="card"><div class="sectiontitle">Dodaj sopstvenu namirnicu</div>
+  <label>Naziv</label><input id="customName" placeholder="Npr. domaći sendvič">
+  <div class="formgrid"><div><label kcal / 100 g</label><input id="customK" type="number" min="0" placeholder="250"></div><div><label>Proteini / 100 g</label><input id="customP" type="number" min="0" step=".1" placeholder="12"></div><div><label>UH / 100 g</label><input id="customC" type="number" min="0" step=".1" placeholder="30"></div><div><label>Masti / 100 g</label><input id="customF" type="number" min="0" step=".1" placeholder="8"></div></div>
+  <button class="primary" style="width:100%;margin-top:13px" onclick="saveCustom()">Sačuvaj namirnicu</button>
+ </div>
+</section>
+<section class="tab" id="tab-weight">
+ <div class="sectiontitle">Praćenje težine</div>
+ <div class="card"><div class="statgrid"><div class="stat"><span class="small">Trenutno</span><b id="currentWeight">72,5 kg</b></div><div class="stat"><span class="small">Cilj</span><b>85 kg</b></div></div>
+ <label>Nova izmerena težina (kg)</label><input id="weightInput" type="number" step=".1" placeholder="72.5">
+ <button class="primary" style="width:100%;margin-top:12px" onclick="addWeight()">Sačuvaj težinu</button></div>
+ <div class="card"><div class="sectiontitle">Istorija merenja</div><div id="weightHistory" class="small">Još nema merenja.</div></div>
+</section>
+<section class="tab" id="tab-training">
+ <div class="sectiontitle">Trening dnevnik</div>
+ <div class="card"><label>Trening / mišićna grupa</label><input id="workoutName" placeholder="Npr. Grudi + triceps"><label>Beleška (opciono)</label><input id="workoutNote" placeholder="Vežbe, serije, ponavljanja..."><button class="primary" style="width:100%;margin-top:12px" onclick="addWorkout()">Sačuvaj trening</button></div>
+ <div class="card"><div class="sectiontitle">Prethodni treninzi</div><div id="workoutHistory" class="small">Još nema unetih treninga.</div></div>
+</section>
+<section class="tab" id="tab-history">
+ <div class="sectiontitle">Istorija ishrane</div><div class="card"><label>Izaberi datum</label><input type="date" id="historyDate" onchange="renderHistory()"><div id="historyContent" style="margin-top:12px"></div></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-tab="home" onclick="switchTab('home',this)"><strong>⌂</strong>Pregled</button>
+ <button data-tab="food" onclick="switchTab('food',this)"><strong>＋</strong>Namirnice</button>
+ <button data-tab="weight" onclick="switchTab('weight',this)"><strong>↗</strong>Težina</button>
+ <button data-tab="training" onclick="switchTab('training',this)"><strong>✦</strong>Trening</button>
+ <button data-tab="history" onclick="switchTab('history',this)"><strong>◷</strong>Istorija</button>
+</nav>
+<dialog id="addDialog"><form method="dialog" onsubmit="return false"><div class="row"><div class="sectiontitle">Dodaj u obrok</div><button class="iconbtn" onclick="closeAdd()">✕</button></div>
+ <div class="small" id="selectedFoodName"></div><label>Količina (g)</label><input id="grams" type="number" value="100" min="1">
+ <label>Obrok</label><select id="mealType"><option>Doručak</option><option>Ručak</option><option>Užina</option><option>Večera</option></select>
+ <div class="small" id="foodPreview" style="margin-top:10px"></div><div class="actions"><button class="secondary" onclick="closeAdd()">Otkaži</button><button class="primary" onclick="confirmAdd()">Dodaj</button></div></form></dialog>
+<dialog id="settingsDialog"><div class="row"><div class="sectiontitle">Podešavanja ciljeva</div><button class="iconbtn" onclick="settingsDialog.close()">✕</button></div>
+ <div class="formgrid"><div><label>Kalorije</label><input id="goalK" type="number"></div><div><label>Proteini (g)</label><input id="goalP" type="number"></div><div><label>UH (g)</label><input id="goalC" type="number"></div><div><label>Masti (g)</label><input id="goalF" type="number"></div></div>
+ <div class="actions"><button class="secondary" onclick="settingsDialog.close()">Otkaži</button><button class="primary" onclick="saveGoals()">Sačuvaj</button></div><p class="small">Početni ciljevi su okvirni. Prilagodi ih prema promeni prosečne težine i treningu.</p></dialog>
+<script>
+const DB=[
+["Jaje, celo",143,13,1.1,9.5],["Pileća prsa, pečena",165,31,0,3.6],["Pileća prsa, sirova",120,23,0,2.6],["Ćureće meso",135,29,0,1.5],["Suva pečenica",280,30,1,18],
+["Tunjevina u vodi, oceđena",116,26,0,1],["Losos",208,20,0,13],["Mlevena junetina, srednje masna",250,26,0,15],["Posni sir",85,17,3,1],["Grčki jogurt",97,9,4,5],["Mleko 2.8%",58,3.2,4.7,2.8],["Whey protein",400,80,8,6],
+["Ovsene pahuljice",372,13.5,60,7],["Pirinač, kuvan",130,2.7,28,0.3],["Pirinač, sirov",360,7,80,0.7],["Testenina, kuvana",158,5.8,31,0.9],["Hleb integralni",247,9,41,4.2],["Tost hleb sa semenkama",270,10,43,6],["Krompir, kuvan",87,1.9,20,0.1],["Banana",89,1.1,23,0.3],["Jabuka",52,0.3,14,0.2],["Med",304,0.3,82,0],["Kukuruzne pahuljice",357,7,84,0.4],
+["Badem",579,21,22,50],["Kikiriki puter",588,25,20,50],["Orasi",654,15,14,65],["Maslinovo ulje",884,0,0,100],["Suncokretovo ulje",884,0,0,100],["Avokado",160,2,9,15],["Paradajz",18,0.9,3.9,0.2],["Crvena paprika",31,1,6,0.3],["Čeri paradajz",18,0.9,3.9,0.2],["Krastavac",15,0.7,3.6,0.1],["Brokoli",34,2.8,6.6,0.4],["Pasulj, kuvan",127,8.7,23,0.5]
+].map(x=>({name:x[0],k:x[1],p:x[2],c:x[3],f:x[4]}));
+const mealsList=["Doručak","Ručak","Užina","Večera"];
+const today=()=>new Date().toISOString().slice(0,10);
+let state=JSON.parse(localStorage.getItem("bulkTracker")||"{}");
+state.days ||= {}; state.weights ||= [{date:today(),kg:72.5}]; state.workouts ||= []; state.custom ||= [];
+state.goals ||= {k:3000,p:175,c:370,f:90}; state.startWeight ||=72.5; state.targetWeight ||=85;
+let selected=null;
+const $=id=>document.getElementById(id), fmt=n=>Number(n||0).toLocaleString("sr-RS",{maximumFractionDigits:1});
+function save(){localStorage.setItem("bulkTracker",JSON.stringify(state))}
+function day(){state.days[today()] ||= {items:[]};return state.days[today()]}
+function totals(items){return items.reduce((a,x)=>{a.k+=x.k;a.p+=x.p;a.c+=x.c;a.f+=x.f;return a},{k:0,p:0,c:0,f:0})}
+function render(){
+ $("todayLabel").textContent=new Date().toLocaleDateString("sr-RS",{weekday:"long",day:"numeric",month:"long"});
+ const items=day().items,t=totals(items),g=state.goals;
+ $("calNow").innerHTML=fmt(t.k)+' <span class="muted" style="font-size:15px">kcal</span>';$("calGoal").textContent=fmt(g.k)+" kcal";
+ $("calBar").style.width=Math.min(100,t.k/g.k*100)+"%";$("calRemain").textContent=t.k>=g.k?"Dnevni cilj dostignut!":`Preostalo ${fmt(g.k-t.k)} kcal`;
+ [["p",t.p,g.p],["c",t.c,g.c],["f",t.f,g.f]].forEach(([id,v,goal])=>{$(id+"Now").textContent=`${fmt(v)} / ${fmt(goal)} g`;$ (id+"Bar").style.width=Math.min(100,v/goal*100)+"%"});
+ $("meals").innerHTML=mealsList.map(m=>{let arr=items.filter(x=>x.meal===m),mt=totals(arr);return `<div class="meal"><div class="row"><b>${m}</b><span class="small">${fmt(mt.k)} kcal</span></div>${arr.length?arr.map((x,i)=>`<div class="foodline"><span>${x.name} <small>· ${fmt(x.grams)} g</small></span><span>${fmt(x.k)} kcal <button class="danger" onclick="removeFood('${x.id}')">×</button></span></div>`).join(""):'<div class="small" style="margin-top:7px">Još nema unosa</div>'}</div>`}).join("");
+ let w=state.weights.length?state.weights[state.weights.length-1].kg:72.5;let pct=Math.max(0,Math.min(100,(w-state.startWeight)/(state.targetWeight-state.startWeight)*100));
+ $("weightProgress").textContent=fmt(pct)+"%";$("weightBar").style.width=pct+"%";$("weightHint").textContent=`Trenutno ${fmt(w)} kg · još ${fmt(Math.max(0,state.targetWeight-w))} kg do cilja`;
+ renderWeight();renderWorkouts();renderSearch();
+}
+function switchTab(name,btn){document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));$("tab-"+name).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");if(name==="history"){ $("historyDate").value ||=today();renderHistory()}}
+function allFoods(){return [...DB,...state.custom]}
+function renderSearch(){let q=($("foodSearch")?.value||"").toLowerCase().trim();let list=allFoods().filter(x=>x.name.toLowerCase().includes(q)).slice(0,40);if($("searchResults"))$("searchResults").innerHTML=list.map((x,i)=>`<div class="result"><div><b>${x.name}</b><div class="small">${x.k} kcal · P ${x.p} · UH ${x.c} · M ${x.f} / 100 g</div></div><button onclick="chooseFood(${allFoods().indexOf(x)})">Dodaj</button></div>`).join("")||'<div class="empty">Nema rezultata. Možeš dodati svoju namirnicu ispod.</div>'}
+function chooseFood(i){selected=allFoods()[i];$("selectedFoodName").textContent=`${selected.name} · na 100 g: ${selected.k} kcal, P ${selected.p} g, UH ${selected.c} g, M ${selected.f} g`;$("grams").value=100;$("foodPreview").textContent="";$("addDialog").showModal();$("grams").oninput=previewFood;previewFood()}
+function previewFood(){if(!selected)return;let g=Number($("grams").value)||0;$("foodPreview").textContent=`Ukupno: ${fmt(selected.k*g/100)} kcal · P ${fmt(selected.p*g/100)} g · UH ${fmt(selected.c*g/100)} g · M ${fmt(selected.f*g/100)} g`}
+function openAdd(){switchTab("food",document.querySelector('[data-tab="food"]'));$("foodSearch").focus()}
+function closeAdd(){$("addDialog").close()}
+function confirmAdd(){let g=Number($("grams").value);if(!selected||g<=0)return;let item={id:Date.now().toString(),name:selected.name,grams:g,meal:$("mealType").value,k:selected.k*g/100,p:selected.p*g/100,c:selected.c*g/100,f:selected.f*g/100};day().items.push(item);save();closeAdd();render();switchTab("home",document.querySelector('[data-tab="home"]'))}
+function removeFood(id){day().items=day().items.filter(x=>x.id!==id);save();render()}
+function saveCustom(){let name=$("customName").value.trim(),k=+$("customK").value,p=+$("customP").value,c=+$("customC").value,f=+$("customF").value;if(!name||![k,p,c,f].every(Number.isFinite)||[k,p,c,f].some(x=>x<0)){alert("Unesi naziv i validne nutritivne vrednosti.");return}state.custom.push({name,k,p,c,f});save();["customName","customK","customP","customC","customF"].forEach(id=>$(id).value="");renderSearch();alert("Namirnica je sačuvana.")}
+function addWeight(){let kg=Number($("weightInput").value);if(!kg||kg<30||kg>300){alert("Unesi ispravnu težinu.");return}state.weights.push({date:today(),kg});state.weights.sort((a,b)=>a.date.localeCompare(b.date));$("weightInput").value="";save();render()}
+function renderWeight(){$("currentWeight").textContent=fmt(state.weights.at(-1)?.kg||72.5)+" kg";$("weightHistory").innerHTML=state.weights.slice().reverse().map(w=>`<div class="listitem row"><span>${new Date(w.date+"T12:00:00").toLocaleDateString("sr-RS")}</span><b>${fmt(w.kg)} kg</b></div>`).join("")}
+function addWorkout(){let name=$("workoutName").value.trim();if(!name){alert("Unesi naziv treninga.");return}state.workouts.push({date:today(),name,note:$("workoutNote").value.trim()});$("workoutName").value="";$("workoutNote").value="";save();renderWorkouts()}
+function renderWorkouts(){$("workoutHistory").innerHTML=state.workouts.slice().reverse().map(w=>`<div class="listitem"><b>${w.name}</b><div class="small">${new Date(w.date+"T12:00:00").toLocaleDateString("sr-RS")} ${w.note?"· "+w.note:""}</div></div>`).join("")||"Još nema unetih treninga."}
+function renderHistory(){let d=$("historyDate").value||today(),items=state.days[d]?.items||[],t=totals(items);$("historyContent").innerHTML=`<div class="statgrid"><div class="stat"><span class="small">Kalorije</span><b>${fmt(t.k)}</b></div><div class="stat"><span class="small">Proteini</span><b>${fmt(t.p)} g</b></div><div class="stat"><span class="small">Ugljeni hidrati</span><b>${fmt(t.c)} g</b></div><div class="stat"><span class="small">Masti</span><b>${fmt(t.f)} g</b></div></div>`+(items.length?items.map(x=>`<div class="listitem row"><span>${x.meal}: ${x.name} (${fmt(x.grams)} g)</span><b>${fmt(x.k)} kcal</b></div>`).join(""):'<div class="empty">Nema zabeležene hrane za ovaj datum.</div>')}
+function showSettings(){let g=state.goals;$("goalK").value=g.k;$("goalP").value=g.p;$("goalC").value=g.c;$("goalF").value=g.f;$("settingsDialog").showModal()}
+function saveGoals(){let g={k:+$("goalK").value,p:+$("goalP").value,c:+$("goalC").value,f:+$("goalF").value};if(Object.values(g).some(x=>!x||x<=0)){alert("Unesi pozitivne ciljeve.");return}state.goals=g;save();$("settingsDialog").close();render()}
+render();$("historyDate").value=today();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
